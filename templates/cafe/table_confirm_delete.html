@@ -1,0 +1,28 @@
+<!-- templates/cafe/table_confirm_delete.html -->
+{% extends 'base.html' %}
+
+{% block title %}Delete Table - TableTap{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">Delete Table</h4>
+            </div>
+            <div class="card-body">
+                <p class="lead">Are you sure you want to delete Table {{ table.table_number }}?</p>
+                <p class="text-danger">This action cannot be undone. All QR codes associated with this table will no longer work.</p>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'table_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-danger">Delete Table</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

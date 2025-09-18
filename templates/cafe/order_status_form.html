@@ -1,0 +1,37 @@
+<!-- templates/cafe/order_status_form.html -->
+{% extends 'base.html' %}
+
+{% block title %}Update Order Status - TableTap{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Update Order Status</h4>
+            </div>
+            <div class="card-body">
+                <p class="lead">Order #{{ order.id }} for {{ order.customer_name }}</p>
+                <p>Current Status: <span class="badge {% if order.status == 'pending' %}bg-warning{% elif order.status == 'preparing' %}bg-info{% elif order.status == 'ready' %}bg-primary{% else %}bg-success{% endif %}">{{ order.get_status_display }}</span></p>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="id_status" class="form-label">New Status</label>
+                        <select name="status" id="id_status" class="form-control">
+                            {% for status_value, status_name in order.STATUS_CHOICES %}
+                                <option value="{{ status_value }}" {% if order.status == status_value %}selected{% endif %}>{{ status_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'order_detail' order.id %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Update Status</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

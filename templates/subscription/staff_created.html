@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}员工账号已创建 - TableTap{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">员工账号已创建</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <p><strong>重要提示：</strong> 请保存这些凭证信息，它们将不会再次显示。</p>
+                </div>
+                
+                <div class="mb-3">
+                    <h5>员工用户名</h5>
+                    <p class="form-control">{{ staff_username }}</p>
+                </div>
+                
+                <div class="mb-3">
+                    <h5>员工密码</h5>
+                    <p class="form-control">{{ staff_password }}</p>
+                </div>
+                
+                <p>您的员工可以使用这些凭证登录 TableTap 并管理订单。</p>
+                
+                <div class="d-grid">
+                    <a href="{% url 'subscription_list' %}" class="btn btn-primary">返回订阅列表</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

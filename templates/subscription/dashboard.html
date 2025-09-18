@@ -1,0 +1,126 @@
+<!-- templates/subscription/dashboard.html -->
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - TableTap{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1>Dashboard</h1>
+        <p class="lead">Welcome to your TableTap Dashboard</p>
+    </div>
+    <div class="col-auto">
+        <div class="dropdown">
+            <button class="btn btn-outline-primary dropdown-toggle" type="button" id="subscriptionDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                {{ current_subscription.shop_name }}
+            </button>
+            <ul class="dropdown-menu" aria-labelledby="subscriptionDropdown">
+                {% for subscription in subscriptions %}
+                    <li><a class="dropdown-item" href="?subscription_id={{ subscription.id }}">{{ subscription.shop_name }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h5 class="card-title">Orders Today</h5>
+                <p class="display-4">{{ orders_today }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h5 class="card-title">Revenue Today</h5>
+                <p class="display-4">${{ revenue_today }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h5 class="card-title">Active Tables</h5>
+                <p class="display-4">{{ active_tables }}/{{ total_tables }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <h5 class="card-title">Pending Orders</h5>
+                <p class="display-4">{{ pending_orders }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Quick Links</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    <a href="{% url 'menu_list' %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h5 class="mb-1">Menu Management</h5>
+                            <i class="fas fa-utensils"></i>
+                        </div>
+                        <p class="mb-1">Manage your menu items and categories</p>
+                    </a>
+                    <a href="{% url 'table_list' %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h5 class="mb-1">Table Management</h5>
+                            <i class="fas fa-chair"></i>
+                        </div>
+                        <p class="mb-1">Manage your tables and QR codes</p>
+                    </a>
+                    <a href="{% url 'order_list' %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h5 class="mb-1">Order Management</h5>
+                            <i class="fas fa-clipboard-list"></i>
+                        </div>
+                        <p class="mb-1">View and manage current orders</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Recent Orders</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_orders %}
+                    <div class="list-group">
+                        {% for order in recent_orders %}
+                            <a href="{% url 'order_detail' order.id %}" class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h5 class="mb-1">Order #{{ order.id }}</h5>
+                                    <small class="text-muted">{{ order.created_at|timesince }} ago</small>
+                                </div>
+                                <p class="mb-1">Table {{ order.table.table_number }} • {{ order.customer_name }}</p>
+                                <span class="badge {% if order.status == 'pending' %}bg-warning{% elif order.status == 'preparing' %}bg-info{% elif order.status == 'ready' %}bg-primary{% else %}bg-success{% endif %}">
+                                    {{ order.get_status_display }}
+                                </span>
+                            </a>
+                        {% endfor %}
+                    </div>
+                    <div class="mt-3 text-end">
+                        <a href="{% url 'order_list' %}" class="btn btn-sm btn-outline-primary">View All Orders</a>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No recent orders.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

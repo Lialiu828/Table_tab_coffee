@@ -1,0 +1,43 @@
+<!-- templates/accounts/profile.html -->
+{% extends 'base.html' %}
+
+{% block title %}Profile - TableTap{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Profile Information</h4>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h5>Username</h5>
+                    <p>{{ user.username }}</p>
+                </div>
+                <div class="mb-3">
+                    <h5>Email</h5>
+                    <p>{{ user.email }}</p>
+                </div>
+                <div class="mb-3">
+                    <h5>Date Joined</h5>
+                    <p>{{ user.date_joined|date:"F j, Y" }}</p>
+                </div>
+                <div class="mb-3">
+                    <h5>Role</h5>
+                    <p>
+                        {% if user.is_superuser %}
+                            Administrator
+                        {% elif user.is_staff %}
+                            Staff Member
+                        {% else %}
+                            Shop Owner
+                        {% endif %}
+                    </p>
+                </div>
+                <!-- 移除编辑按钮 -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

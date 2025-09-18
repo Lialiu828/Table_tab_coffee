@@ -1,0 +1,69 @@
+<!-- templates/cafe/menu_management.html -->
+{% extends 'base.html' %}
+
+{% block title %}Menu Management - TableTap{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Menu Management</h1>
+    <a href="{% url 'add_menu_item' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>Add Menu Item
+    </a>
+</div>
+
+<ul class="nav nav-tabs mb-4">
+    <li class="nav-item">
+        <a class="nav-link {% if not category %}active{% endif %}" href="{% url 'menu_list' %}">All</a>
+    </li>
+    {% for cat in categories %}
+        <li class="nav-item">
+            <a class="nav-link {% if category == cat.0 %}active{% endif %}" href="{% url 'menu_list' %}?category={{ cat.0 }}">{{ cat.1 }}</a>
+        </li>
+    {% endfor %}
+</ul>
+
+{% if menu_items %}
+    <div class="row">
+        {% for item in menu_items %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow">
+                    {% if item.image %}
+                        <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.name }}">
+                    {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="fas fa-utensils fa-4x text-muted"></i>
+                        </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <h5 class="card-title">{{ item.name }}</h5>
+                            <span class="badge bg-primary">${{ item.price }}</span>
+                        </div>
+                        <p class="card-text">{{ item.description }}</p>
+                        <p class="card-text"><small class="text-muted">Category: {{ item.get_category_display }}</small></p>
+                    </div>
+                    <div class="card-footer">
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'edit_menu_item' item.id %}" class="btn btn-outline-primary">
+                                <i class="fas fa-edit me-1"></i>Edit
+                            </a>
+                            <a href="{% url 'delete_menu_item' item.id %}" class="btn btn-outline-danger">
+                                <i class="fas fa-trash me-1"></i>Delete
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        <h4 class="alert-heading">No Menu Items Yet!</h4>
+        <p>You haven't added any menu items yet. Start by adding your first menu item.</p>
+        <hr>
+        <p class="mb-0">
+            <a href="{% url 'add_menu_item' %}" class="alert-link">Add your first menu item</a>
+        </p>
+    </div>
+{% endif %}
+{% endblock %}

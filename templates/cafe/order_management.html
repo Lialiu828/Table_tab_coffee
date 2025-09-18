@@ -1,0 +1,139 @@
+<!-- templates/cafe/order_management.html -->
+{% extends 'base.html' %}
+
+{% block title %}Order Management - TableTap{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Order Management</h1>
+    <div>
+        <div class="btn-group">
+            <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                {% if status %}{{ status|title }}{% else %}All Orders{% endif %}
+            </button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="{% url 'order_list' %}">All Orders</a></li>
+                <li><a class="dropdown-item" href="{% url 'order_list' %}?status=pending">Pending</a></li>
+                <li><a class="dropdown-item" href="{% url 'order_list' %}?status=preparing">Preparing</a></li>
+                <li><a class="dropdown-item" href="{% url 'order_list' %}?status=ready">Ready</a></li>
+                <li><a class="dropdown-item" href="{% url 'order_list' %}?status=completed">Completed</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+{% if orders %}
+    <div class="row">
+        {% for order in orders %}
+            <div class="col-md-6 mb-4">
+                <div class="card h-100 shadow">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Order #{{ order.id }}</h5>
+                        <span class="badge {% if order.status == 'pending' %}bg-warning{% elif order.status == 'preparing' %}bg-info{% elif order.status == 'ready' %}bg-primary{% else %}bg-success{% endif %}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <h6>Customer</h6>
+                            <p>{{ order.customer_name }}</p>
+                        </div>
+                        <div class="mb-3">
+                            <h6>Table</h6>
+                            <p>Table {{ order.table.table_number }}</p>
+                        </div>
+                        <div class="mb-3">
+                            <h6>Time</h6>
+                            <p>{{ order.created_at|date:"F j, Y, g:i a" }} ({{ order.created_at|timesince }} ago)</p>
+                        </div>
+                        <div class="mb-3">
+                            <h6>Items</h6>
+                            <ul class="list-group">
+                                {% for item in order.items.all %}
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        {{ item.quantity }}x {{ item.menu_item.name }}
+                                        <span>${{ item.total_price }}</span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% if order.special_instructions %}
+                            <div class="mb-3">
+                                <h6>Special Instructions</h6>
+                                <p class="font-italic">{{ order.special_instructions }}</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer">
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'order_detail' order.id %}" class="btn btn-outline-primary">
+                                <i class="fas fa-eye me-1"></i>View Details
+                            </a>
+                            <a href="{% url 'update_order_status' order.id %}" class="btn btn-primary">
+                                <i class="fas fa-sync-alt me-1"></i>Update Status
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <nav aria-label="Page navigation example">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1{% if status %}&status={{ status }}{% endif %}">&laquo; First</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if status %}&status={{ status }}{% endif %}">Previous</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <a class="page-link" href="#">&laquo; First</a>
+                </li>
+                <li class="page-item disabled">
+                    <a class="page-link" href="#">Previous</a>
+                </li>
+            {% endif %}
+            
+            {% for i in paginator.page_range %}
+                {% if page_obj.number == i %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ i }} <span class="sr-only">(current)</span></span>
+                    </li>
+                {% elif i > page_obj.number|add:'-3' and i < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ i }}{% if status %}&status={{ status }}{% endif %}">{{ i }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if status %}&status={{ status }}{% endif %}">Next</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ paginator.num_pages }}{% if status %}&status={{ status }}{% endif %}">Last &raquo;</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <a class="page-link" href="#">Next</a>
+                </li>
+                <li class="page-item disabled">
+                    <a class="page-link" href="#">Last &raquo;</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    
+{% else %}
+    <div class="alert alert-info">
+        <h4 class="alert-heading">No Orders Found!</h4>
+        <p>There are no orders to display{% if status %} with "{{ status|title }}" status{% endif %}.</p>
+    </div>
+{% endif %}
+{% endblock %}

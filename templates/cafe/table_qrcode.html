@@ -1,0 +1,45 @@
+<!-- templates/cafe/table_qrcode.html -->
+{% extends 'base.html' %}
+
+{% block title %}QR Code for Table {{ table.table_number }} - TableTap{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">QR Code for Table {{ table.table_number }}</h4>
+            </div>
+            <div class="card-body text-center">
+                {% if table.qr_code %}
+                    <img src="{{ table.qr_code.url }}" class="img-fluid mb-4" alt="QR Code for Table {{ table.table_number }}">
+                    <p>Scan this QR code to access the menu and place orders for Table {{ table.table_number }}.</p>
+                    
+                    <!-- 添加直接URL链接 -->
+                    <div class="alert alert-info">
+                        <p>Or visit directly: <a href="{{ customer_url }}" target="_blank">{{ customer_url }}</a></p>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <a href="{{ table.qr_code.url }}" download="Table_{{ table.table_number }}_QR.png" class="btn btn-primary">
+                            <i class="fas fa-download me-2"></i>Download QR Code
+                        </a>
+                        <button onclick="window.print()" class="btn btn-outline-primary">
+                            <i class="fas fa-print me-2"></i>Print QR Code
+                        </button>
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning">
+                        QR code not generated for this table. Please delete this table and create a new one.
+                    </div>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'table_list' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Tables
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

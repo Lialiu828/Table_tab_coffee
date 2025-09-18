@@ -1,0 +1,255 @@
+<!-- templates/customer/menu.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Menu - Table {{ table.table_number }} - TableTap{% endblock %}
+
+{% block content %}
+<div id="alert-container" class="position-fixed top-0 end-0 p-3" style="z-index: 1050;"></div>
+
+<!-- 添加CSRF令牌 -->
+{% csrf_token %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>{{ subscription.shop_name }}</h1>
+    <div>
+        <a href="{% url 'checkout' subscription.id table.id %}" class="btn btn-primary position-relative">
+            <i class="fas fa-shopping-cart me-2"></i>Cart
+            <span id="cart-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                {{ request.session.cart|length|default:'0' }}
+            </span>
+        </a>
+    </div>
+</div>
+
+<div class="alert alert-info d-flex align-items-center">
+    <i class="fas fa-info-circle me-2"></i>
+    <div>You are ordering from <strong>Table {{ table.table_number }}</strong></div>
+</div>
+
+<ul class="nav nav-tabs mb-4">
+    <li class="nav-item">
+        <a class="nav-link active" href="#all" data-bs-toggle="tab">All</a>
+    </li>
+    {% for category_name, items in categories.items %}
+        <li class="nav-item">
+            <a class="nav-link" href="#{{ category_name|slugify }}" data-bs-toggle="tab">{{ category_name }}</a>
+        </li>
+    {% endfor %}
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade show active" id="all">
+        <div class="row">
+            {% for category_name, items in categories.items %}
+                {% for item in items %}
+                    <div class="col-md-4 mb-4">
+                        <div class="card h-100 shadow">
+                            {% if item.image %}
+                                <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.name }}" style="height: 200px; object-fit: cover;">
+                            {% else %}
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                    <i class="fas fa-utensils fa-4x text-muted"></i>
+                                </div>
+                            {% endif %}
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <h5 class="card-title">{{ item.name }}</h5>
+                                    <span class="badge bg-primary">${{ item.price }}</span>
+                                </div>
+                                <p class="card-text">{{ item.description }}</p>
+                                <p class="card-text"><small class="text-muted">Category: {{ item.get_category_display }}</small></p>
+                                
+                                <div class="mt-3">
+                                    <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#customize-{{ item.id }}">
+                                        Customize
+                                    </button>
+                                    
+                                    <div class="collapse mt-3" id="customize-{{ item.id }}">
+                                        <div class="card card-body">
+                                            <h6>Size</h6>
+                                            <div class="btn-group mb-3" role="group">
+                                                <input type="radio" class="btn-check" name="size-{{ item.id }}" id="size-small-{{ item.id }}" value="Small" autocomplete="off">
+                                                <label class="btn btn-outline-primary" for="size-small-{{ item.id }}">Small</label>
+                                                
+                                                <input type="radio" class="btn-check" name="size-{{ item.id }}" id="size-medium-{{ item.id }}" value="Medium" autocomplete="off" checked>
+                                                <label class="btn btn-outline-primary" for="size-medium-{{ item.id }}">Medium</label>
+                                                
+                                                <input type="radio" class="btn-check" name="size-{{ item.id }}" id="size-large-{{ item.id }}" value="Large" autocomplete="off">
+                                                <label class="btn btn-outline-primary" for="size-large-{{ item.id }}">Large</label>
+                                            </div>
+                                            
+                                            <h6>Milk</h6>
+                                            <div class="btn-group mb-3" role="group">
+                                                <input type="radio" class="btn-check" name="milk-{{ item.id }}" id="milk-regular-{{ item.id }}" value="Regular" autocomplete="off" checked>
+                                                <label class="btn btn-outline-primary" for="milk-regular-{{ item.id }}">Regular</label>
+                                                
+                                                <input type="radio" class="btn-check" name="milk-{{ item.id }}" id="milk-oat-{{ item.id }}" value="Oat Milk" autocomplete="off">
+                                                <label class="btn btn-outline-primary" for="milk-oat-{{ item.id }}">Oat</label>
+                                                
+                                                <input type="radio" class="btn-check" name="milk-{{ item.id }}" id="milk-almond-{{ item.id }}" value="Almond Milk" autocomplete="off">
+                                                <label class="btn btn-outline-primary" for="milk-almond-{{ item.id }}">Almond</label>
+                                            </div>
+                                            
+                                            <h6>Sugar</h6>
+                                            <div class="btn-group mb-3" role="group">
+                                                <input type="radio" class="btn-check" name="sugar-{{ item.id }}" id="sugar-none-{{ item.id }}" value="No Sugar" autocomplete="off">
+                                                <label class="btn btn-outline-primary" for="sugar-none-{{ item.id }}">None</label>
+                                                
+                                                <input type="radio" class="btn-check" name="sugar-{{ item.id }}" id="sugar-less-{{ item.id }}" value="Less Sugar" autocomplete="off">
+                                                <label class="btn btn-outline-primary" for="sugar-less-{{ item.id }}">Less</label>
+                                                
+                                                <input type="radio" class="btn-check" name="sugar-{{ item.id }}" id="sugar-normal-{{ item.id }}" value="Normal" autocomplete="off" checked>
+                                                <label class="btn btn-outline-primary" for="sugar-normal-{{ item.id }}">Normal</label>
+                                                
+                                                <input type="radio" class="btn-check" name="sugar-{{ item.id }}" id="sugar-extra-{{ item.id }}" value="Extra Sweet" autocomplete="off">
+                                                <label class="btn btn-outline-primary" for="sugar-extra-{{ item.id }}">Extra</label>
+                                            </div>
+                                            
+                                            <div class="d-flex align-items-center">
+                                                <label for="quantity-{{ item.id }}" class="me-2">Quantity:</label>
+                                                <input type="number" id="quantity-{{ item.id }}" class="form-control form-control-sm" value="1" min="1" style="width: 70px;">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <button 
+                                    class="btn btn-primary w-100 add-to-cart" 
+                                    data-id="{{ item.id }}" 
+                                    data-name="{{ item.name }}" 
+                                    data-price="{{ item.price }}"
+                                    data-url="{% url 'add_to_cart' subscription.id table.id %}"
+                                >
+                                    <i class="fas fa-plus me-1"></i>Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endfor %}
+        </div>
+    </div>
+    
+    {% for category_name, items in categories.items %}
+        <div class="tab-pane fade" id="{{ category_name|slugify }}">
+            <div class="row">
+                {% for item in items %}
+                    <div class="col-md-4 mb-4">
+                        <!-- Same card as above, repeated for each category tab -->
+                        <div class="card h-100 shadow">
+                            {% if item.image %}
+                                <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.name }}" style="height: 200px; object-fit: cover;">
+                            {% else %}
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                    <i class="fas fa-utensils fa-4x text-muted"></i>
+                                </div>
+                            {% endif %}
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <h5 class="card-title">{{ item.name }}</h5>
+                                    <span class="badge bg-primary">${{ item.price }}</span>
+                                </div>
+                                <p class="card-text">{{ item.description }}</p>
+                                
+                                <div class="mt-3">
+                                    <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#customize-cat-{{ item.id }}">
+                                        Customize
+                                    </button>
+                                    
+                                    <div class="collapse mt-3" id="customize-cat-{{ item.id }}">
+                                        <div class="card card-body">
+                                            <h6>Size</h6>
+                                            <div class="btn-group mb-3" role="group">
+                                                <input type="radio" class="btn-check" name="size-cat-{{ item.id }}" id="size-cat-small-{{ item.id }}" value="Small" autocomplete="off">
+                                                <label class="btn btn-outline-primary" for="size-cat-small-{{ item.id }}">Small</label>
+                                                
+                                                <input type="radio" class="btn-check" name="size-cat-{{ item.id }}" id="size-cat-medium-{{ item.id }}" value="Medium" autocomplete="off" checked>
+                                                <label class="btn btn-outline-primary" for="size-cat-medium-{{ item.id }}">Medium</label>
+                                                
+                                                <input type="radio" class="btn-check" name="size-cat-{{ item.id }}" id="size-cat-large-{{ item.id }}" value="Large" autocomplete="off">
+                                                <label class="btn btn-outline-primary" for="size-cat-large-{{ item.id }}">Large</label>
+                                            </div>
+                                            
+                                            <h6>Milk</h6>
+                                            <div class="btn-group mb-3" role="group">
+                                                <input type="radio" class="btn-check" name="milk-cat-{{ item.id }}" id="milk-cat-regular-{{ item.id }}" value="Regular" autocomplete="off" checked>
+                                                <label class="btn btn-outline-primary" for="milk-cat-regular-{{ item.id }}">Regular</label>
+                                                
+                                                <input type="radio" class="btn-check" name="milk-cat-{{ item.id }}" id="milk-cat-oat-{{ item.id }}" value="Oat Milk" autocomplete="off">
+                                                <label class="btn btn-outline-primary" for="milk-cat-oat-{{ item.id }}">Oat</label>
+                                                
+                                                <input type="radio" class="btn-check" name="milk-cat-{{ item.id }}" id="milk-cat-almond-{{ item.id }}" value="Almond Milk" autocomplete="off">
+                                                <label class="btn btn-outline-primary" for="milk-cat-almond-{{ item.id }}">Almond</label>
+                                            </div>
+                                            
+                                            <h6>Sugar</h6>
+                                            <div class="btn-group mb-3" role="group">
+                                                <input type="radio" class="btn-check" name="sugar-cat-{{ item.id }}" id="sugar-cat-none-{{ item.id }}" value="No Sugar" autocomplete="off">
+                                                <label class="btn btn-outline-primary" for="sugar-cat-none-{{ item.id }}">None</label>
+                                                
+                                                <input type="radio" class="btn-check" name="sugar-cat-{{ item.id }}" id="sugar-cat-less-{{ item.id }}" value="Less Sugar" autocomplete="off">
+                                                <label class="btn btn-outline-primary" for="sugar-cat-less-{{ item.id }}">Less</label>
+                                                
+                                                <input type="radio" class="btn-check" name="sugar-cat-{{ item.id }}" id="sugar-cat-normal-{{ item.id }}" value="Normal" autocomplete="off" checked>
+                                                <label class="btn btn-outline-primary" for="sugar-cat-normal-{{ item.id }}">Normal</label>
+                                                
+                                                <input type="radio" class="btn-check" name="sugar-cat-{{ item.id }}" id="sugar-cat-extra-{{ item.id }}" value="Extra Sweet" autocomplete="off">
+                                                <label class="btn btn-outline-primary" for="sugar-cat-extra-{{ item.id }}">Extra</label>
+                                            </div>
+                                            
+                                            <div class="d-flex align-items-center">
+                                                <label for="quantity-cat-{{ item.id }}" class="me-2">Quantity:</label>
+                                                <input type="number" id="quantity-cat-{{ item.id }}" class="form-control form-control-sm" value="1" min="1" style="width: 70px;">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <button 
+                                    class="btn btn-primary w-100 add-to-cart" 
+                                    data-id="{{ item.id }}" 
+                                    data-name="{{ item.name }}" 
+                                    data-price="{{ item.price }}"
+                                    data-url="{% url 'add_to_cart' subscription.id table.id %}"
+                                >
+                                    <i class="fas fa-plus me-1"></i>Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/cart.js' %}"></script>
+<!-- 添加调试脚本 -->
+<script>
+    console.log('Menu page loaded');
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOM fully loaded');
+        console.log('CSRF token cookie:', document.cookie.includes('csrftoken'));
+        
+        // 调试添加到购物车按钮
+        const addButtons = document.querySelectorAll('.add-to-cart');
+        console.log('Found ' + addButtons.length + ' Add to Cart buttons');
+        
+        if (addButtons.length > 0) {
+            // 检查第一个按钮的属性
+            const firstBtn = addButtons[0];
+            console.log('First button attributes:', {
+                id: firstBtn.getAttribute('data-id'),
+                name: firstBtn.getAttribute('data-name'),
+                price: firstBtn.getAttribute('data-price'),
+                url: firstBtn.getAttribute('data-url')
+            });
+        }
+    });
+</script>
+{% endblock %}

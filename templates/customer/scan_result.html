@@ -1,0 +1,26 @@
+<!-- templates/customer/scan_result.html -->
+{% extends 'base.html' %}
+
+{% block title %}Welcome to {{ subscription.shop_name }} - TableTap{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 text-center">
+        <div class="card shadow">
+            <div class="card-body p-5">
+                <h1 class="display-4 mb-4">Welcome to {{ subscription.shop_name }}!</h1>
+                
+                <div class="alert alert-info d-inline-block mb-4">
+                    <h3 class="mb-0">You are at Table {{ table.table_number }}</h3>
+                </div>
+                
+                <p class="lead mb-5">Ready to order some delicious food and drinks?</p>
+                
+                <a href="{% url 'customer_menu' subscription.id table.id %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-utensils me-2"></i>View Menu & Order
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
